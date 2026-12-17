@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@v4
       - name: Prepare PC website
         run: |
-          mkdir -p site
+          mkdir -p site extracted
           unzip -o "elsharkawy-clinic-all (5).zip" "pc-web/*" -d extracted
           test -f extracted/pc-web/index.html
           cp -R extracted/pc-web/. site/
@@ -35,6 +35,9 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
+          name: pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: pages-${{ github.run_id }}-${{ github.run_attempt }}
