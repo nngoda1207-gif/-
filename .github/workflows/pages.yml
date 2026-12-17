@@ -26,7 +26,7 @@ jobs:
       - name: Prepare PC website
         run: |
           mkdir -p site extracted
-          unzip -o "elsharkawy-clinic-all (5).zip" "pc-web/*" -d extracted
+          unzip -o "elsharkawy-clinic-all (5).zip" "pc-web/*" "clinic-apk/www/index.html" -d extracted
           test -f extracted/pc-web/index.html
           cp -R extracted/pc-web/. site/
           touch site/.nojekyll
@@ -34,6 +34,15 @@ jobs:
           from pathlib import Path
           p = Path("site/index.html")
           s = p.read_text(encoding="utf-8")
+          import re
+          source = Path("extracted/clinic-apk/www/index.html").read_text(encoding="utf-8")
+          match = re.search(r"window\.CLINIC_CONFIG\s*=\s*(\{[^;]+\});", source)
+          if not match:
+              raise SystemExit("Supabase configuration was not found in clinic-apk/www/index.html")
+          config = "window.CLINIC_CONFIG=" + match.group(1) + ";"
+          s, count = re.subn(r"window\.CLINIC_CONFIG\s*=\s*\{[^;]*\};", lambda _: config, s, count=1)
+          if count != 1:
+              raise SystemExit("PC website configuration placeholder was not found")
           css = r"""
           <style id="pc-layout-stability-fix">
           *,*::before,*::after{box-sizing:border-box}
