@@ -36,11 +36,11 @@ jobs:
           p = Path("site/index.html")
           s = p.read_text(encoding="utf-8")
           source = Path("extracted/clinic-apk/www/index.html").read_text(encoding="utf-8")
-          match = re.search(r"window\\.CLINIC_CONFIG\\s*=\\s*(\\{[^;]+\\});", source)
+          match = re.search(r"window\.CLINIC_CONFIG\s*=\s*(\{[^;]+\});", source)
           if not match:
               raise SystemExit("Supabase configuration was not found in clinic-apk/www/index.html")
           config = "window.CLINIC_CONFIG=" + match.group(1) + ";"
-          s, count = re.subn(r"window\\.CLINIC_CONFIG\\s*=\\s*\\{[^;]*\\};", lambda _: config, s, count=1)
+          s, count = re.subn(r"window\.CLINIC_CONFIG\s*=\s*\{[^;]*\};", lambda _: config, s, count=1)
           if count != 1:
               raise SystemExit("PC website configuration placeholder was not found")
           p.write_text(s, encoding="utf-8")
