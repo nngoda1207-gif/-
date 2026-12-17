@@ -1,0 +1,40 @@
+name: Publish Elsharkawy Clinic PC
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Prepare PC website
+        run: |
+          mkdir -p site
+          unzip -o "elsharkawy-clinic-all (5).zip" "clinic-apk/pc-web/*" -d extracted
+          test -f extracted/clinic-apk/pc-web/index.html
+          cp -R extracted/clinic-apk/pc-web/. site/
+          touch site/.nojekyll
+          test -f site/index.html
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
