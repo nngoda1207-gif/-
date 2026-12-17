@@ -26,9 +26,9 @@ jobs:
       - name: Prepare PC website
         run: |
           mkdir -p site
-          unzip -o "elsharkawy-clinic-all (5).zip" "clinic-apk/pc-web/*" -d extracted
-          test -f extracted/clinic-apk/pc-web/index.html
-          cp -R extracted/clinic-apk/pc-web/. site/
+          unzip -o "elsharkawy-clinic-all (5).zip" "pc-web/*" -d extracted
+          test -f extracted/pc-web/index.html
+          cp -R extracted/pc-web/. site/
           touch site/.nojekyll
           test -f site/index.html
       - name: Upload Pages artifact
